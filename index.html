@@ -64,6 +64,9 @@ h2{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900;margin-botto
 .day-btn .dnum{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900;color:var(--amber);font-size:14px;letter-spacing:.08em}
 .day-btn .ddate{font-size:22px;line-height:1.3}
 .day-btn .where{color:var(--muted);font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700;font-size:14.5px}
+.ticket-banner{background:#fff7e6;border:1px solid #f0d48a;border-radius:14px;padding:12px 16px;margin:0 0 12px;line-height:1.65;font-size:14.5px}
+.ticket-banner b{color:#8a5a00}
+.ticket-banner .tnote{color:var(--muted);font-size:13.5px;margin-top:4px}
 .timeline{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:8px 18px}
 .item{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:13px 0;border-bottom:1px dashed var(--line)}
 .item:last-child{border-bottom:none}
@@ -593,7 +596,7 @@ var DAYS=[
 ["14:50–15:30","回由布院車站","由布院","",""],
 ["15:56–18:10","由布院 → 博多","JR","","座位 11D"]]},
 {n:"Day 6",date:"12/30（三）",title:"太宰府 → 熊本",items:[
-["票券","不用買福岡悠遊卡，刷卡即可","","","悠遊卡太宰府版¥2,800不划算且不含旅人巴士。照行程付旅人巴士¥800＋西鐵¥480＋地鐵¥210≈¥1,490，刷Suica／信用卡感應。熊本市電當晚1趟¥200刷卡，不要買一日券"],["08:00–11:15","BR106 桃園 → 福岡","","珊迪",""],
+["票券","不用買福岡悠遊卡，刷卡即可","","","悠遊卡太宰府版¥2,800不划算且不含旅人巴士。照行程付旅人巴士¥800＋西鐵¥480＋地鐵¥210≈¥1,490，刷Suica／信用卡感應。熊本市電當晚1趟¥200，刷信用卡感應／Suica（一卡可付多人），不要買一日券"],["08:00–11:15","BR106 桃園 → 福岡","","珊迪",""],
 ["12:00–15:20","AK1510 桃園 → 福岡","","眼、魚、噴",""],
 ["08:00 出發","博多巴士總站 → 太宰府","巴士「旅人」1 樓 11 號乘車處，¥800，約 40 分","","15 分鐘一班，可用西瓜卡；太宰府用不到 JR pass"],
 ["08:40–09:50","太宰府天滿宮","太宰府","","參拜、欣賞建築及境內景觀"],
@@ -609,7 +612,7 @@ var DAYS=[
 ["17:36–18:14","博多 → 熊本 新幹線 411 次","新幹線","魚、白","Car 4；魚 seat 17 A/B，白 seat 16 C/D、17C"],
 ["晚餐","熊本晚餐（待決定）","熊本","","候選：黑毛和牛燒肉孫三郎、浜料理侍、石原居酒屋"]]},
 {n:"Day 7",date:"12/31（四）",title:"熊本跨年",items:[
-["票券","建議買熊本市電手機一日券 ¥500","","","大人¥500／小孩¥250。QUICK TRIP（免裝App）或ジョルダン乗換案内／my route App買，當天早上啟用，下車出示畫面、不要碰感應器。市電至少2趟¥400＋水前寺團體價¥500→¥450；去熊本城組再享¥800→¥640。紙本¥700車上不賣。只限市電"],["早餐","早餐（待確認）","飯店／水前寺附近","","飯店不供早餐但可房內自煮；水前寺附近有喜日（よろこび，7:00 起，貝果＋咖啡）和 40 年老喫茶サンロワール（9:00–11:00 早餐）。都是小店，14 人坐不下，建議自煮、分開去或外帶；年末營業時間出發前再確認"],
+["票券","建議買熊本市電手機一日券 ¥500","","","大人¥500／小孩¥250。QUICK TRIP（免裝App）或ジョルダン乗換案内／my route App買，當天早上啟用，下車出示畫面、不要碰感應器。市電至少2趟¥400＋水前寺團體價¥500→¥450；去熊本城組再享¥800→¥640。紙本¥700車上不賣。只限市電。不買一日券就刷信用卡感應／Suica，下車刷一次¥200，一卡可付多人、先跟司機說人數"],["早餐","早餐（待確認）","飯店／水前寺附近","","飯店不供早餐但可房內自煮；水前寺附近有喜日（よろこび，7:00 起，貝果＋咖啡）和 40 年老喫茶サンロワール（9:00–11:00 早餐）。都是小店，14 人坐不下，建議自煮、分開去或外帶；年末營業時間出發前再確認"],
 ["09:30–10:00","飯店出發，市電前往水前寺","市電","",""],
 ["10:00–11:30","水前寺成趣園","市電水前寺公園站，徒歩約 4 分","","8:30–17:00，全年無休；大人 ¥500、6–15 歲 ¥200；園內約 40–90 分鐘"],
 ["11:30–12:00","市電前往上通／下通","水前寺公園 → 通町筋站","","約 20–30 分鐘"],
@@ -623,7 +626,7 @@ var DAYS=[
 ["23:30–00:30","藤崎八旛宮 初詣跨年","藤崎八旛宮","","前年實績 23:30 開門至 1/1 21:00，2026–27 時間待官方 12 月下旬公告。或改看熊本城天守閣白色終夜點燈，城外即可看"],
 ["00:30–01:00","回飯店","飯店","",""]]},
 {n:"Day 8",date:"1/1（五）",title:"熊本 → 福岡",items:[
-["票券","不用買一日券，刷卡即可","","","熊本市電1趟¥200刷卡；福岡地鐵信用卡感應每日封頂¥640，不用買地鐵一日券"],["10:00–11:00 出發","早上自由活動，出發福岡","熊本 → 福岡","",""],
+["票券","不用買一日券，刷卡即可","","","熊本市電1趟¥200刷信用卡感應／Suica（一卡可付多人）；福岡地鐵信用卡感應每日封頂¥640，不用買地鐵一日券"],["10:00–11:00 出發","早上自由活動，出發福岡","熊本 → 福岡","",""],
 ["11:16–11:51","熊本 → 福岡 新幹線 606 次","新幹線","珊迪、白、眼、魚、噴","白 Car 7 seat 2 A/B/C；珊迪 Car 4；眼、魚、噴 Car 4"],
 ["","福岡寄放行李，午餐或各自分開行動","福岡","","午餐是否一起吃待確認"],
 ["","博多塩もつ鍋 仙頭 博多住吉店（備註）","博多","","還沒訂，先備註：12/10 晚上九點後有位置"],
@@ -649,8 +652,12 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var nav=document.getElementById("nav"),days=document.getElementById("days");
 nav.innerHTML='<a href="#flights">航班</a><a href="#overview">重點</a><a href="#transport">交通</a>'+DAYS.map(function(d,i){return '<a href="#day'+i+'">'+esc(d.date.split("（")[0])+'</a>'}).join("")+'<a href="#meals">餐廳</a><a href="#pay">刷卡</a><a href="#esim">eSIM</a><a href="#split">分帳</a>';
 days.innerHTML=DAYS.map(function(d,i){
- return '<section id="day'+i+'"><h2 class="acc-head"><button type="button" class="acc-btn day-btn" aria-expanded="false" aria-controls="day'+i+'-body"><span class="dnum">'+d.n+'</span><span class="ddate">'+esc(d.date)+'</span><span class="where">'+esc(d.title)+'</span><span class="count">'+d.items.length+' 項</span><span class="chev" aria-hidden="true"></span></button></h2><div class="acc-body" id="day'+i+'-body" hidden><div class="timeline">'
- +d.items.map(function(it){
+ var tk=d.items.filter(function(it){return it[0]==="票券"})[0];
+ var its=d.items.filter(function(it){return it[0]!=="票券"});
+ return '<section id="day'+i+'"><h2 class="acc-head"><button type="button" class="acc-btn day-btn" aria-expanded="false" aria-controls="day'+i+'-body"><span class="dnum">'+d.n+'</span><span class="ddate">'+esc(d.date)+'</span><span class="where">'+esc(d.title)+'</span><span class="count">'+its.length+' 項</span><span class="chev" aria-hidden="true"></span></button></h2><div class="acc-body" id="day'+i+'-body" hidden>'
+ +(tk?'<div class="ticket-banner">🎫 <b>票券／刷卡：</b>'+esc(tk[1])+(tk[4]?'<div class="tnote">'+esc(tk[4])+'</div>':"")+'</div>':"")
+ +'<div class="timeline">'
+ +its.map(function(it){
    return '<div class="item"><div class="time'+(it[0]?"":" none")+'">'+esc(it[0]||"—")+'</div><div><div class="what">'+esc(it[1])+(it[3]?'<span class="who">'+esc(it[3])+'</span>':"")+'</div>'
    +(it[2]?'<div class="meta">'+esc(it[2])+'</div>':"")
    +(it[4]?'<div class="note">'+esc(it[4])+'</div>':"")+'</div></div>';
