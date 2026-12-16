@@ -481,9 +481,9 @@ if(window.FIREBASE_CONFIG){
  +'var app=initializeApp(window.FIREBASE_CONFIG);var db=getFirestore(app);'
  +'signInAnonymously(getAuth(app)).then(function(){'
  +'var ref=doc(db,"rooms",window.SPLIT_ROOM);'
- +'window.__splitSync=function(state){setDoc(ref,{state:state,updatedAt:Date.now()},{merge:true}).catch(fail);};'
+ +'window.__splitSync=function(state){setDoc(ref,{state:state,members:state.members,expenses:state.expenses,settlements:state.settlements,rate:state.rate,updatedAt:Date.now()},{merge:true}).catch(fail);};'
  +'getDoc(ref).then(function(snap){if(!snap.exists())window.__splitSync(window.__splitGetState());}).catch(fail);'
- +'onSnapshot(ref,function(snap){if(snap.exists()&&snap.data().state)window.__splitSetState(snap.data().state);mode("<b>即時同步中：</b>朋友記的帳會自動出現在這裡。成員只列大人（小孩不算分攤）。");},fail);'
+ +'onSnapshot(ref,function(snap){if(snap.exists()){var d=snap.data();var st=d.state||(d.members?{members:d.members,expenses:d.expenses||[],settlements:d.settlements||[],rate:d.rate||0.2044}:null);if(st)window.__splitSetState(st);}mode("<b>即時同步中：</b>朋友記的帳會自動出現在這裡。成員只列大人（小孩不算分攤）。");},fail);'
  +'}).catch(fail);';
  document.body.appendChild(s1);
 }
