@@ -319,6 +319,171 @@ footer{margin-top:44px;color:var(--muted);font-size:13.5px;text-align:center;lin
 </div>
 </section>
 
+<section id="split">
+<h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="split-body">分帳<span class="count" id="splitCount"></span><span class="chev" aria-hidden="true"></span></button></h2>
+<div class="acc-body" id="split-body" hidden>
+<div class="alert" id="splitMode"><b>本機模式：</b>Firebase 還沒接上，目前記在這支手機瀏覽器，朋友還看不到。接上 Firebase 後會自動即時同步。成員只列大人（小孩不算分攤）；已知 6 位，其餘大人待補，可在下方新增。</div>
+<style>
+.split-box{background:#fff;border:1px solid #e3ddcf;border-radius:14px;padding:14px;margin:12px 0}
+.split-box h3{margin:0 0 10px;font-size:16px}
+.split-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split-grid label{font-size:13px;color:#5b5546;display:block}
+.split-grid input,.split-grid select{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cfc8b4;border-radius:10px;font-size:16px;margin-top:4px;background:#fff}
+.split-full{grid-column:1/-1}
+.split-members{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.split-chip{border:1px solid #cfc8b4;border-radius:999px;padding:6px 12px;font-size:14px;background:#faf7ef;cursor:pointer}
+.split-chip.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
+.split-btn{background:#1d4ed8;color:#fff;border:0;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:700;width:100%;cursor:pointer}
+.split-btn2{background:#fff;color:#1d4ed8;border:1px solid #1d4ed8;border-radius:10px;padding:8px 12px;cursor:pointer}
+.split-item{border-top:1px solid #eee5d2;padding:10px 0}
+.split-item b{font-size:15px}
+.split-meta{color:#6b6455;font-size:13px;margin-top:2px}
+.split-row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.split-amt{font-weight:800;white-space:nowrap}
+.split-custom{display:none;margin-top:8px}
+.split-custom.show{display:block}
+.split-custom label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.split-custom input{width:120px;padding:8px;border:1px solid #cfc8b4;border-radius:8px;font-size:16px}
+</style>
+<div class="split-box">
+<h3>記一筆</h3>
+<div class="split-grid">
+<label class="split-full">項目<input id="spTitle" placeholder="例如：12/30 熊本晚餐"></label>
+<label>日期<input id="spDate" type="date"></label>
+<label>分類<select id="spCat"><option>餐飲</option><option>交通</option><option>住宿</option><option>門票</option><option>購物</option><option>其他</option></select></label>
+<label>日幣 ¥<input id="spJpy" type="number" inputmode="decimal" placeholder="0"></label>
+<label>台幣 NT$（可自己改）<input id="spTwd" type="number" inputmode="decimal" placeholder="0"></label>
+<label>匯率（1 日幣＝台幣）<input id="spRate" type="number" step="0.0001" inputmode="decimal"></label>
+<label>付款人<select id="spPayer"></select></label>
+<label class="split-full">分攤方式<select id="spMode"><option value="equal">平均分</option><option value="custom">指定金額（台幣）</option></select></label>
+</div>
+<div style="margin-top:10px;font-size:13px;color:#5b5546">分給誰（點選）</div>
+<div class="split-members" id="spMembers"></div>
+<div class="split-custom" id="spCustom"></div>
+<button type="button" class="split-btn" id="spSave">儲存</button>
+<button type="button" class="split-btn2" id="spCancel" style="display:none;margin-top:8px">取消編輯</button>
+</div>
+<div class="split-box">
+<h3>成員（大人）</h3>
+<div class="split-members" id="spMemberList"></div>
+<div class="split-grid"><label class="split-full">新增成員<input id="spNewMember" placeholder="輸入名字"></label></div>
+<button type="button" class="split-btn2" id="spAddMember" style="margin-top:8px">新增成員</button>
+</div>
+<div class="split-box"><h3>帳目</h3><div id="spList"></div></div>
+<div class="split-box"><h3>結算（台幣）</h3><div id="spSettle"></div></div>
+</div>
+</section>
+<script>
+(function(){
+var LS="fukuokaSplitV1";
+var state={members:["君","白","珊迪","眼","魚","噴"],rate:0.2044,expenses:[],settlements:[]};
+try{var saved=JSON.parse(localStorage.getItem(LS)||"null");if(saved&&saved.members)state=saved;}catch(e){}
+var editingId=null,selected={},twdManual=false;
+state.members.forEach(function(m){selected[m]=true});
+function $(id){return document.getElementById(id)}
+function fmt(n){return Math.round(n).toLocaleString("zh-TW")}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){} if(window.__splitSync)window.__splitSync(state); render();}
+window.__splitSetState=function(s){if(s&&s.members){state=s;render();}};
+window.__splitGetState=function(){return state};
+function renderMembers(){
+ $("spPayer").innerHTML=state.members.map(function(m){return '<option>'+m+'</option>'}).join("");
+ $("spMembers").innerHTML=state.members.map(function(m){return '<button type="button" class="split-chip'+(selected[m]?' on':'')+'" data-m="'+m+'">'+m+'</button>'}).join("");
+ $("spMemberList").innerHTML=state.members.map(function(m){return '<span class="split-chip on">'+m+'</span>'}).join("");
+ Array.prototype.forEach.call($("spMembers").children,function(b){b.onclick=function(){var m=b.getAttribute("data-m");selected[m]=!selected[m];renderMembers();renderCustom();}});
+ renderCustom();
+}
+function renderCustom(){
+ var show=$("spMode").value==="custom";
+ $("spCustom").className="split-custom"+(show?" show":"");
+ if(!show)return;
+ var old={};Array.prototype.forEach.call($("spCustom").querySelectorAll("input"),function(i){old[i.getAttribute("data-m")]=i.value});
+ $("spCustom").innerHTML=state.members.filter(function(m){return selected[m]}).map(function(m){
+  return '<label>'+m+'<input type="number" inputmode="decimal" data-m="'+m+'" value="'+(old[m]||"")+'" placeholder="NT$"></label>'}).join("");
+}
+function shares(e){
+ var out={};
+ if(e.mode==="custom"){Object.keys(e.custom||{}).forEach(function(m){out[m]=Number(e.custom[m])||0});}
+ else{var per=e.twd/Math.max(1,e.split.length);e.split.forEach(function(m){out[m]=per});}
+ return out;
+}
+function render(){
+ $("spRate").value=state.rate;
+ renderMembers();
+ $("splitCount").textContent=state.expenses.length+" 筆";
+ $("spList").innerHTML=state.expenses.length?state.expenses.slice().reverse().map(function(e){
+  return '<div class="split-item"><div class="split-row"><b>'+e.title+'</b><span class="split-amt">NT$'+fmt(e.twd)+'</span></div>'
+  +'<div class="split-meta">'+e.date+'・'+e.cat+'・'+e.payer+' 先付'+(e.jpy?'・¥'+fmt(e.jpy):'')+'・分給 '+e.split.join("、")+(e.mode==="custom"?"（指定金額）":"")+'</div>'
+  +'<div style="margin-top:6px"><button type="button" class="split-btn2" data-edit="'+e.id+'">編輯</button> <button type="button" class="split-btn2" data-del="'+e.id+'">刪除</button></div></div>';
+ }).join(""):'<p class="split-meta">還沒有帳目，記第一筆吧。</p>';
+ Array.prototype.forEach.call($("spList").querySelectorAll("[data-edit]"),function(b){b.onclick=function(){edit(b.getAttribute("data-edit"))}});
+ Array.prototype.forEach.call($("spList").querySelectorAll("[data-del]"),function(b){b.onclick=function(){if(confirm("刪除這一筆？")){state.expenses=state.expenses.filter(function(e){return e.id!==b.getAttribute("data-del")});save();}}});
+ // 結算
+ var bal={};state.members.forEach(function(m){bal[m]=0});
+ state.expenses.forEach(function(e){bal[e.payer]=(bal[e.payer]||0)+e.twd;var s=shares(e);Object.keys(s).forEach(function(m){bal[m]=(bal[m]||0)-s[m]});});
+ state.settlements.forEach(function(s){bal[s.from]=(bal[s.from]||0)+s.amount;bal[s.to]=(bal[s.to]||0)-s.amount;});
+ var html=state.members.map(function(m){var v=bal[m]||0;return '<div class="split-row split-item"><span>'+m+'</span><span class="split-amt">'+(v>=0?'應收 NT$'+fmt(v):'應付 NT$'+fmt(-v))+'</span></div>'}).join("");
+ var debtors=state.members.filter(function(m){return bal[m]<-0.5}).map(function(m){return[m,-bal[m]]});
+ var creditors=state.members.filter(function(m){return bal[m]>0.5}).map(function(m){return[m,bal[m]]});
+ var transfers=[],i=0,j=0;
+ while(i<debtors.length&&j<creditors.length){var amt=Math.min(debtors[i][1],creditors[j][1]);if(amt>0.5)transfers.push({from:debtors[i][0],to:creditors[j][0],amount:Math.round(amt)});debtors[i][1]-=amt;creditors[j][1]-=amt;if(debtors[i][1]<=0.5)i++;if(creditors[j][1]<=0.5)j++;}
+ html+='<h3 style="margin-top:14px">誰還誰</h3>'+(transfers.length?transfers.map(function(t,idx){
+  return '<div class="split-row split-item"><span>'+t.from+' → '+t.to+'</span><span class="split-amt">NT$'+fmt(t.amount)+'</span><button type="button" class="split-btn2" data-pay="'+idx+'">標記已還款</button></div>'}).join(""):'<p class="split-meta">已結清。</p>');
+ if(state.settlements.length)html+='<h3 style="margin-top:14px">已還款紀錄</h3>'+state.settlements.map(function(s){return '<div class="split-meta">'+s.from+' → '+s.to+' NT$'+fmt(s.amount)+'（'+s.date+'）</div>'}).join("");
+ $("spSettle").innerHTML=html;
+ Array.prototype.forEach.call($("spSettle").querySelectorAll("[data-pay]"),function(b){b.onclick=function(){var t=transfers[Number(b.getAttribute("data-pay"))];state.settlements.push({from:t.from,to:t.to,amount:t.amount,date:new Date().toISOString().slice(0,10)});save();}});
+}
+function edit(id){
+ var e=state.expenses.filter(function(x){return x.id===id})[0];if(!e)return;
+ editingId=id;$("spTitle").value=e.title;$("spDate").value=e.date;$("spCat").value=e.cat;
+ $("spJpy").value=e.jpy||"";$("spTwd").value=Math.round(e.twd);twdManual=true;
+ $("spPayer").value=e.payer;$("spMode").value=e.mode;
+ selected={};e.split.forEach(function(m){selected[m]=true});
+ renderMembers();
+ if(e.mode==="custom")Array.prototype.forEach.call($("spCustom").querySelectorAll("input"),function(inp){inp.value=(e.custom||{})[inp.getAttribute("data-m")]||""});
+ $("spSave").textContent="儲存修改";$("spCancel").style.display="inline-block";
+ document.getElementById("split").scrollIntoView({behavior:"smooth"});
+}
+function resetForm(){editingId=null;twdManual=false;$("spTitle").value="";$("spJpy").value="";$("spTwd").value="";$("spMode").value="equal";selected={};state.members.forEach(function(m){selected[m]=true});$("spSave").textContent="儲存";$("spCancel").style.display="none";renderMembers();}
+$("spJpy").addEventListener("input",function(){if(!twdManual){var j=Number(this.value)||0;$("spTwd").value=j?Math.round(j*Number($("spRate").value||state.rate)):"";}});
+$("spTwd").addEventListener("input",function(){twdManual=true;});
+$("spRate").addEventListener("change",function(){state.rate=Number(this.value)||state.rate;save();});
+$("spMode").addEventListener("change",renderCustom);
+$("spCancel").onclick=resetForm;
+$("spAddMember").onclick=function(){var n=$("spNewMember").value.trim();if(n&&state.members.indexOf(n)<0){state.members.push(n);selected[n]=true;$("spNewMember").value="";save();}};
+$("spSave").onclick=function(){
+ var title=$("spTitle").value.trim()||"未命名";
+ var jpy=Number($("spJpy").value)||0;
+ var twd=Number($("spTwd").value)||0;
+ if(!twd&&jpy)twd=Math.round(jpy*Number($("spRate").value||state.rate));
+ if(!twd){alert("請填金額");return;}
+ var split=state.members.filter(function(m){return selected[m]});
+ if(!split.length){alert("請選分攤對象");return;}
+ var custom={};
+ if($("spMode").value==="custom"){Array.prototype.forEach.call($("spCustom").querySelectorAll("input"),function(inp){custom[inp.getAttribute("data-m")]=Number(inp.value)||0});}
+ var e={id:editingId||("e"+Date.now()),title:title,date:$("spDate").value||new Date().toISOString().slice(0,10),cat:$("spCat").value,jpy:jpy,twd:twd,payer:$("spPayer").value,mode:$("spMode").value,split:split,custom:custom};
+ if(editingId)state.expenses=state.expenses.map(function(x){return x.id===editingId?e:x});else state.expenses.push(e);
+ resetForm();save();
+};
+$("spDate").value=new Date().toISOString().slice(0,10);
+render();
+// Firebase 即時同步（拿到 config 後填入 window.FIREBASE_CONFIG 與房間碼即啟用）
+if(window.FIREBASE_CONFIG){
+ var s1=document.createElement("script");s1.type="module";
+ s1.textContent='import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";'
+ +'import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";'
+ +'import{getFirestore,doc,onSnapshot,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";'
+ +'var app=initializeApp(window.FIREBASE_CONFIG);var db=getFirestore(app);'
+ +'signInAnonymously(getAuth(app)).then(function(){'
+ +'var ref=doc(db,"rooms",window.SPLIT_ROOM||"fukuoka-kumamoto");'
+ +'onSnapshot(ref,function(snap){if(snap.exists())window.__splitSetState(snap.data().state);});'
+ +'window.__splitSync=function(state){setDoc(ref,{state:state,updatedAt:Date.now()},{merge:true});};'
+ +'var m=document.getElementById("splitMode");if(m)m.innerHTML="<b>即時同步中：</b>朋友記的帳會自動出現在這裡。";'
+ +'}).catch(function(e){console.error(e)});';
+ document.body.appendChild(s1);
+}
+})();
+</script>
+
 <footer>
 資料同步自行程試算表「行程整理版」、「日本刷卡回饋」與「eSIM」，最後同步 2026/12/16。<br>
 行程有更新時會再同步到這一頁，出發前請以最新版為準。
@@ -419,7 +584,7 @@ var MEALS=[
 ];
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 var nav=document.getElementById("nav"),days=document.getElementById("days");
-nav.innerHTML='<a href="#flights">航班</a><a href="#overview">重點</a>'+DAYS.map(function(d,i){return '<a href="#day'+i+'">'+esc(d.date.split("（")[0])+'</a>'}).join("")+'<a href="#meals">餐廳</a><a href="#pay">刷卡</a><a href="#esim">eSIM</a>';
+nav.innerHTML='<a href="#flights">航班</a><a href="#overview">重點</a>'+DAYS.map(function(d,i){return '<a href="#day'+i+'">'+esc(d.date.split("（")[0])+'</a>'}).join("")+'<a href="#meals">餐廳</a><a href="#pay">刷卡</a><a href="#esim">eSIM</a><a href="#split">分帳</a>';
 days.innerHTML=DAYS.map(function(d,i){
  return '<section id="day'+i+'"><h2 class="acc-head"><button type="button" class="acc-btn day-btn" aria-expanded="false" aria-controls="day'+i+'-body"><span class="dnum">'+d.n+'</span><span class="ddate">'+esc(d.date)+'</span><span class="where">'+esc(d.title)+'</span><span class="count">'+d.items.length+' 項</span><span class="chev" aria-hidden="true"></span></button></h2><div class="acc-body" id="day'+i+'-body" hidden><div class="timeline">'
  +d.items.map(function(it){
