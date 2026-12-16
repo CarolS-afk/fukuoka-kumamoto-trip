@@ -322,7 +322,7 @@ footer{margin-top:44px;color:var(--muted);font-size:13.5px;text-align:center;lin
 <section id="split">
 <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="split-body">分帳<span class="count" id="splitCount"></span><span class="chev" aria-hidden="true"></span></button></h2>
 <div class="acc-body" id="split-body" hidden>
-<div class="alert" id="splitMode"><b>本機模式：</b>Firebase 還沒接上，目前記在這支手機瀏覽器，朋友還看不到。接上 Firebase 後會自動即時同步。成員只列大人（小孩不算分攤）；已知 6 位，其餘大人待補，可在下方新增。</div>
+<div class="alert" id="splitMode"><b>連線中：</b>正在接上 Firebase 即時同步…成員只列大人（小孩不算分攤）；已知 6 位，其餘大人待補，可在下方新增。</div>
 <style>
 .split-box{background:#fff;border:1px solid #e3ddcf;border-radius:14px;padding:14px;margin:12px 0}
 .split-box h3{margin:0 0 10px;font-size:16px}
@@ -374,6 +374,10 @@ footer{margin-top:44px;color:var(--muted);font-size:13.5px;text-align:center;lin
 </div>
 </section>
 <script>
+window.FIREBASE_CONFIG={apiKey:"AIzaSyAqpXNjcHVJDmuXFcZULv5ZkQy02od_ofs",authDomain:"fu-ku-trip.firebaseapp.com",projectId:"fu-ku-trip",storageBucket:"fu-ku-trip.firebasestorage.app",messagingSenderId:"166497173984",appId:"1:166497173984:web:07b6352fdebabc463e6b85"};
+window.SPLIT_ROOM="fk-de670d6b79ea3a76";
+</script>
+<script>
 (function(){
 var LS="fukuokaSplitV1";
 var state={members:["君","白","珊迪","眼","魚","噴"],rate:0.2044,expenses:[],settlements:[]};
@@ -383,7 +387,7 @@ state.members.forEach(function(m){selected[m]=true});
 function $(id){return document.getElementById(id)}
 function fmt(n){return Math.round(n).toLocaleString("zh-TW")}
 function save(){try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){} if(window.__splitSync)window.__splitSync(state); render();}
-window.__splitSetState=function(s){if(s&&s.members){state=s;render();}};
+window.__splitSetState=function(s){if(s&&s.members){state=s;try{localStorage.setItem(LS,JSON.stringify(state))}catch(e){} render();}};
 window.__splitGetState=function(){return state};
 function renderMembers(){
  $("spPayer").innerHTML=state.members.map(function(m){return '<option>'+m+'</option>'}).join("");
@@ -466,19 +470,21 @@ $("spSave").onclick=function(){
 };
 $("spDate").value=new Date().toISOString().slice(0,10);
 render();
-// Firebase 即時同步（拿到 config 後填入 window.FIREBASE_CONFIG 與房間碼即啟用）
+// Firebase 即時同步（匿名登入＋隨機房間碼）
 if(window.FIREBASE_CONFIG){
  var s1=document.createElement("script");s1.type="module";
  s1.textContent='import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";'
  +'import{getAuth,signInAnonymously}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";'
- +'import{getFirestore,doc,onSnapshot,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";'
+ +'import{getFirestore,doc,onSnapshot,setDoc,getDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";'
+ +'function mode(html){var m=document.getElementById("splitMode");if(m)m.innerHTML=html;}'
+ +'function fail(e){console.error(e);mode("<b>同步未啟用：</b>目前先記在這支手機。請確認 Firebase 已建立 Firestore 資料庫、啟用匿名登入，並貼上安全規則後重新整理。");}'
  +'var app=initializeApp(window.FIREBASE_CONFIG);var db=getFirestore(app);'
  +'signInAnonymously(getAuth(app)).then(function(){'
- +'var ref=doc(db,"rooms",window.SPLIT_ROOM||"fukuoka-kumamoto");'
- +'onSnapshot(ref,function(snap){if(snap.exists())window.__splitSetState(snap.data().state);});'
- +'window.__splitSync=function(state){setDoc(ref,{state:state,updatedAt:Date.now()},{merge:true});};'
- +'var m=document.getElementById("splitMode");if(m)m.innerHTML="<b>即時同步中：</b>朋友記的帳會自動出現在這裡。";'
- +'}).catch(function(e){console.error(e)});';
+ +'var ref=doc(db,"rooms",window.SPLIT_ROOM);'
+ +'window.__splitSync=function(state){setDoc(ref,{state:state,updatedAt:Date.now()},{merge:true}).catch(fail);};'
+ +'getDoc(ref).then(function(snap){if(!snap.exists())window.__splitSync(window.__splitGetState());}).catch(fail);'
+ +'onSnapshot(ref,function(snap){if(snap.exists()&&snap.data().state)window.__splitSetState(snap.data().state);mode("<b>即時同步中：</b>朋友記的帳會自動出現在這裡。成員只列大人（小孩不算分攤）。");},fail);'
+ +'}).catch(fail);';
  document.body.appendChild(s1);
 }
 })();
