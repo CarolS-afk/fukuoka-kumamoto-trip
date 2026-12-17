@@ -8,7 +8,7 @@
 <meta name="description" content="10大4小福岡熊本跨年行程：博多、小倉門司港、由布院、太宰府、熊本城與藤崎八旛宮初詣。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:#f4f1ea;--card:#fffdf8;--ink:#232946;--muted:#62667e;--line:#e3ddcf;
@@ -20,13 +20,13 @@
 --chip:#2a3050;--shadow:0 2px 14px rgba(0,0,0,.35)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:auto}
-body{font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+body{font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.65;font-size:16px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 img{display:block;max-width:100%}
 .wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
 .hero img{width:100%;height:min(46vw,340px);object-fit:cover}
 .hero-text{max-width:860px;margin:-64px auto 0;position:relative;padding:0 16px}
 .hero-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px 22px 18px}
-h1{font-family:"Noto Serif TC",serif;font-size:clamp(28px,7vw,42px);line-height:1.25;font-weight:900}
+h1{font-family:"Huninn","Noto Sans TC",sans-serif;font-size:clamp(28px,7vw,42px);line-height:1.25;font-weight:400;letter-spacing:.03em}
 .dates{color:var(--amber);font-weight:900;font-size:clamp(16px,4.5vw,20px);margin-top:4px}
 .sub{color:var(--muted);margin-top:8px;font-size:15px}
 .route{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;font-weight:700;font-size:14px}
@@ -38,7 +38,7 @@ nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;backg
 nav a:active,nav a:focus-visible{border-color:var(--amber);color:var(--amber)}
 section{margin-top:16px;scroll-margin-top:170px}
 @media(min-width:760px){section{scroll-margin-top:80px}}
-h2{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900;margin-bottom:12px}
+h2{font-family:"Huninn","Noto Sans TC",sans-serif;font-size:24px;font-weight:400;letter-spacing:.03em;margin-bottom:12px}
 .acc-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
 .acc-tools .hint{color:var(--muted);font-size:13.5px;font-weight:700;margin-right:auto}
 .acc-tools button{font:inherit;font-weight:900;font-size:14px;color:var(--amber);background:var(--card);border:1px solid var(--amber);border-radius:999px;padding:8px 15px;min-height:40px;cursor:pointer}
@@ -48,7 +48,7 @@ h2{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900;margin-botto
 .acc-btn:active,.acc-btn:focus-visible{border-color:var(--amber)}
 .acc-btn .chev{flex:0 0 auto;width:11px;height:11px;margin-left:auto;border-right:3px solid var(--amber);border-bottom:3px solid var(--amber);transform:rotate(45deg);transition:transform .25s ease}
 .acc-btn[aria-expanded="true"] .chev{transform:rotate(225deg)}
-.acc-btn .count{flex:0 0 auto;color:var(--muted);font-family:"Noto Sans TC",system-ui,sans-serif;font-size:13px;font-weight:700}
+.acc-btn .count{flex:0 0 auto;color:var(--muted);font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-size:13px;font-weight:700}
 .acc-body{margin-top:12px}
 .acc-body[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){.acc-body:not([hidden]){animation:accIn .25s ease}@keyframes accIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}}
@@ -61,9 +61,9 @@ h2{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:900;margin-botto
 .card li{padding:3px 0}
 .card b{color:var(--ink)}
 .day-btn{flex-wrap:wrap;row-gap:2px}
-.day-btn .dnum{font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:900;color:var(--amber);font-size:14px;letter-spacing:.08em}
+.day-btn .dnum{font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-weight:900;color:var(--amber);font-size:14px;letter-spacing:.08em}
 .day-btn .ddate{font-size:22px;line-height:1.3}
-.day-btn .where{color:var(--muted);font-family:"Noto Sans TC",system-ui,sans-serif;font-weight:700;font-size:14.5px}
+.day-btn .where{color:var(--muted);font-family:"Huninn","Noto Sans TC",system-ui,sans-serif;font-weight:700;font-size:14.5px}
 .ticket-banner{background:#fff7e6;border:1px solid #f0d48a;border-radius:14px;padding:12px 16px;margin:0 0 12px;line-height:1.65;font-size:14.5px}
 .ticket-banner b{color:#8a5a00}
 .ticket-banner .tnote{color:var(--muted);font-size:13.5px;margin-top:4px}
