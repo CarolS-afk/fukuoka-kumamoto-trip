@@ -6,11 +6,11 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-2135';
+var FK_VERSION='20261230-2140';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-      var m=t.match(/FK_VERSION='20261230-2135']+)'/);
+      var m=t.match(/FK_VERSION='([^']+)'/);
       if(m&&m[1]!==FK_VERSION&&location.search.indexOf('v='+m[1])<0){
         location.replace(location.pathname+'?v='+m[1]);
       }
