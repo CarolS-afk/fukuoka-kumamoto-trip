@@ -6,11 +6,11 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-1940';
+var FK_VERSION='20261230-2130';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
-      var m=t.match(/FK_VERSION='20261230-1940']+)'/);
+      var m=t.match(/FK_VERSION='20261230-2130']+)'/);
       if(m&&m[1]!==FK_VERSION&&location.search.indexOf('v='+m[1])<0){
         location.replace(location.pathname+'?v='+m[1]);
       }
@@ -843,6 +843,9 @@ if(window.FIREBASE_CONFIG){
  +'window.__splitSync=function(state){setDoc(ref,{state:state,members:state.members,expenses:state.expenses,settlements:state.settlements,rate:state.rate,updatedAt:Date.now()},{merge:true}).catch(fail);};'
  +'getDoc(ref).then(function(snap){if(!snap.exists())window.__splitSync(window.__splitGetState());}).catch(fail);'
  +'onSnapshot(ref,function(snap){if(snap.exists()){var d=snap.data();var st=d.state||(d.members?{members:d.members,expenses:d.expenses||[],settlements:d.settlements||[],rate:d.rate||0.2044}:null);if(st)window.__splitSetState(st);}mode("<b>即時同步中：</b>朋友記的帳會自動出現在這裡。成員只列大人（小孩不算分攤）。");},fail);'
+ +'var esimRef=doc(db,"rooms",window.SPLIT_ROOM+"-esim");'
+ +'window.__esimSync=function(list){setDoc(esimRef,{installed:list,updatedAt:Date.now()},{merge:true}).catch(function(e){console.error(e);});};'
+ +'onSnapshot(esimRef,function(snap){var remote=snap.exists()?(snap.data().installed||[]):[];var local=window.__esimGetInstalled?window.__esimGetInstalled():[];var merged={};remote.concat(local).forEach(function(id){merged[String(id)]=true;});var list=Object.keys(merged);if(window.__esimSetInstalled)window.__esimSetInstalled(list);if(list.length!==remote.length&&window.__esimSync)window.__esimSync(list);},function(e){console.error(e);});'
  +'}).catch(fail);';
  document.body.appendChild(s1);
 }
@@ -948,7 +951,14 @@ var esimFilter="all";
 var esimDataFilter="all";
 function saveEsim(){
  try{localStorage.setItem(ESIM_KEY,JSON.stringify(Object.keys(esimInstalled).filter(function(k){return esimInstalled[k]})))}catch(err){}
+ if(window.__esimSync)window.__esimSync(Object.keys(esimInstalled).filter(function(k){return esimInstalled[k]}));
 }
+window.__esimSetInstalled=function(list){
+ var changed=false;
+ (list||[]).forEach(function(id){id=String(id);if(!esimInstalled[id]){esimInstalled[id]=true;changed=true;}});
+ if(changed){try{localStorage.setItem(ESIM_KEY,JSON.stringify(Object.keys(esimInstalled).filter(function(k){return esimInstalled[k]})))}catch(err){} renderEsims();}
+};
+window.__esimGetInstalled=function(){return Object.keys(esimInstalled).filter(function(k){return esimInstalled[k]});};
 function renderEsims(){
  var doneCount=ESIMS.filter(function(e){return esimInstalled[e[0]]}).length;
  document.getElementById("esimCount").textContent="已安裝 "+doneCount+"/"+ESIMS.length;
