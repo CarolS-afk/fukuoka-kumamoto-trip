@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-2140';
+var FK_VERSION='20261230-2145';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
@@ -634,7 +634,7 @@ nav a,.card,.pay-card,.esim-card,.acc-btn,.place-chip,.floating-back,
 <section id="esim">
 <h2 class="acc-head"><button type="button" class="acc-btn" aria-expanded="false" aria-controls="esim-body">eSIM 安裝<span class="count" id="esimCount"></span><span class="chev" aria-hidden="true"></span></button></h2>
 <div class="acc-body" id="esim-body" hidden>
-<div class="alert"><b>怎麼用：</b>共 37 張，全部是 1 天方案，已依每日流量分開兩區：<b>每日 1GB 共 12 張（編號 21–27、33–37）</b>、<b>每日 0.5GB 共 25 張（編號 1–20、28–32）</b>，也可用下方按鈕只看其中一組。0.5GB 再分兩小組：<b>君（15 張，編號 1–15）</b>是君自己用的，每張都標「（君）」；<b>朋友（10 張，編號 16–20、28–32）</b>給朋友。方案名稱裡的 5G 是網路規格，37 張都是 5G，不是流量。每張卡都有 iOS／Android 安裝按鈕，點了直接一鍵安裝（不用掃 QR code）；出發前在穩定網路下先安裝、到日本連上網路才啟用，裝完點該張的「標記已安裝」，就不會搞混哪張裝了。安裝連結含啟用碼，這頁只分享給同行朋友，別再轉傳。<br><b>先用朋友組的編號 31、32</b>（啟用期限 2027/1/2，期限最早，1/2 前先用）；其餘期限到 1/21 以後。APN：編號 33–37 是 a.apn02.net，編號 23–27、31–32 是 plus.4g，其餘是 vmobile.jp，連不上時先檢查 APN。<br><b>注意：</b>標記只存在這支手機，試算表 eSIM 分頁 L 欄勾選才是大家共用的紀錄。<br><b>安裝備註——啟用了才開始算：</b>Trip.com 官方說明：抵達目的地、eSIM 產生流量才啟用並計時。但要注意兩件事：<br>・<b>不要在台灣就開著它：</b>官方警告在非目的地安裝可能導致失效或提前計時。安全做法是出發前裝好、保持關閉（不要開啟該線路／數據漫遊），到日本再打開。<br>・<b>計日方式不同：</b>docomo 是自然日制，啟用當天不論幾點都算一天，晚上落地啟用也算掉一天；SoftBank 與新買的 DOCOMO（編號 33–37）是 24 小時制。這批大多是 1 天方案，docomo 的建議早上再啟用，別前一晚先開。</div>
+<details class="alert"><summary style="cursor:pointer;font-weight:900">eSIM 怎麼用（點開看說明）</summary><div style="margin-top:8px"><b>怎麼用：</b>共 37 張，全部是 1 天方案，已依每日流量分開兩區：<b>每日 1GB 共 12 張（編號 21–27、33–37）</b>、<b>每日 0.5GB 共 25 張（編號 1–20、28–32）</b>，也可用下方按鈕只看其中一組。0.5GB 再分兩小組：<b>君（15 張，編號 1–15）</b>是君自己用的，每張都標「（君）」；<b>朋友（10 張，編號 16–20、28–32）</b>給朋友。方案名稱裡的 5G 是網路規格，37 張都是 5G，不是流量。每張卡都有 iOS／Android 安裝按鈕，點了直接一鍵安裝（不用掃 QR code）；出發前在穩定網路下先安裝、到日本連上網路才啟用，裝完點該張的「標記已安裝」，就不會搞混哪張裝了。安裝連結含啟用碼，這頁只分享給同行朋友，別再轉傳。<br><b>先用朋友組的編號 31、32</b>（啟用期限 2027/1/2，期限最早，1/2 前先用）；其餘期限到 1/21 以後。APN：編號 33–37 是 a.apn02.net，編號 23–27、31–32 是 plus.4g，其餘是 vmobile.jp，連不上時先檢查 APN。<br><b>注意：</b>標記已安裝會即時同步給所有人，避免重複安裝。<br><b>安裝備註——啟用了才開始算：</b>Trip.com 官方說明：抵達目的地、eSIM 產生流量才啟用並計時。但要注意兩件事：<br>・<b>不要在台灣就開著它：</b>官方警告在非目的地安裝可能導致失效或提前計時。安全做法是出發前裝好、保持關閉（不要開啟該線路／數據漫遊），到日本再打開。<br>・<b>計日方式不同：</b>docomo 是自然日制，啟用當天不論幾點都算一天，晚上落地啟用也算掉一天；SoftBank 與新買的 DOCOMO（編號 33–37）是 24 小時制。這批大多是 1 天方案，docomo 的建議早上再啟用，別前一晚先開。</div></details>
 <div class="esim-summary"><span class="big">已安裝 <b id="esimDoneNum">0</b> / 37 張</span><div class="esim-bar" aria-hidden="true"><i id="esimBarFill" style="width:0%"></i></div><span class="count" id="esimLeft"></span></div>
 <div class="esim-filters" role="group" aria-label="依每日流量與使用人分組">
 <button type="button" class="esim-data-filter" data-data-filter="all" aria-pressed="true">全部 37 張</button>
