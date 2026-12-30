@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-1228';
+var FK_VERSION='20261230-1231';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
@@ -206,7 +206,8 @@ footer{margin-top:44px;color:var(--muted);font-size:13.5px;text-align:center;lin
 .esim-empty{color:var(--muted);font-size:14.5px;text-align:center;padding:22px 0 8px}
 
 .flight-card{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-.flight-top{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;opacity:.95}
+.fc-arrow,.fr-arrow{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:rgba(127,127,127,.22);font-size:18px;font-weight:900;line-height:1;flex:none}
+.flight-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:14px;font-weight:700;opacity:.95}
 .flight-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:16px 0}
 .flight-city{font-size:30px;font-weight:900;line-height:1.15}
 .flight-city.r{text-align:right}
