@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-1220';
+var FK_VERSION='20261230-1228';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
@@ -1169,7 +1169,7 @@ function render(){
   main.innerHTML='<div class="flight-card"><div class="flight-top"><span>大家的航班</span></div><p style="margin-top:10px;font-weight:900;font-size:18px">全部航班已抵達 ✈</p></div>';
  }
  list.innerHTML=FLIGHTS.map(function(f){var st=status(f,now);
-  return '<div class="flight-row '+st.cls+'"><b>'+fmtLocal(f.dep)+'</b><span>'+f.who+'</span><span>'+f.no+' '+f.from+' → '+f.to+' '+hm(f.dep)+'–'+hm(f.arr)+'</span><span class="st">'+st.t+'</span></div>'}).join("");
+  return '<div class="flight-row '+st.cls+'" style="cursor:pointer" onclick="var b=this.querySelector(\'.fr-detail\');b.style.display=b.style.display==\'none\'?\'block\':\'none\';this.querySelector(\'.fr-arrow\').textContent=b.style.display==\'none\'?\'▸\':\'▾\'"><b><span class="fr-arrow">▸</span> '+fmtLocal(f.dep)+'</b><span>'+f.who+'</span><span>'+f.no+' '+f.from+' → '+f.to+' '+hm(f.dep)+'–'+hm(f.arr)+'</span><span class="st">'+st.t+'</span><div class="fr-detail" style="display:none;flex-basis:100%;margin-top:8px;font-size:14px;line-height:1.7">'+f.airline+'<br>航廈：'+(f.term||'待公布')+'<br>報到櫃檯：'+(f.counter||'待公布')+'<br>登機門：'+(f.gate||'待公布')+'<br>行李轉盤：'+(f.baggage||'待公布')+'<br>線上報到：'+f.checkin+'</div></div>'}).join("");
 }
 render();setInterval(render,60000);
 })();
