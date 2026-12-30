@@ -1109,8 +1109,8 @@ if(location.hash.length>1){
 (function(){
 var FLIGHTS=[
  {who:"白",no:"BR106",airline:"長榮航空",from:"桃園",to:"福岡",dep:"2026-12-29T08:00:00+08:00",arr:"2026-12-29T11:15:00+09:00",checkin:"起飛前 48 小時開放（估算）"},
- {who:"珊迪",no:"BR106",airline:"長榮航空",from:"桃園",to:"福岡",dep:"2026-12-30T08:00:00+08:00",arr:"2026-12-30T11:15:00+09:00",checkin:"起飛前 48 小時開放（估算）"},
- {who:"眼、魚、噴",no:"AK1510",airline:"亞洲航空",from:"桃園",to:"福岡",dep:"2026-12-30T12:00:00+08:00",arr:"2026-12-30T15:20:00+09:00",checkin:"請依亞洲航空公告辦理線上報到"},
+ {who:"珊迪",no:"BR106",airline:"長榮航空",from:"桃園",to:"福岡",dep:"2026-12-30T08:00:00+08:00",arr:"2026-12-30T11:15:00+09:00",checkin:"起飛前 48 小時開放（估算）",term:"桃園第二航廈",gate:"C5R"},
+ {who:"眼、魚、噴",no:"AK1510",airline:"亞洲航空",from:"桃園",to:"福岡",dep:"2026-12-30T12:00:00+08:00",arr:"2026-12-30T15:20:00+09:00",checkin:"亞航線上報到已開放",term:"桃園第一航廈",gate:"A1"},
  {who:"白",no:"BR0105",airline:"長榮航空",from:"福岡",to:"桃園",dep:"2027-01-02T12:15:00+09:00",arr:"2027-01-02T13:50:00+08:00",checkin:"起飛前 48 小時開放（估算）"},
  {who:"珊迪",no:"BR0105",airline:"長榮航空",from:"福岡",to:"桃園",dep:"2027-01-03T12:15:00+09:00",arr:"2027-01-03T13:50:00+08:00",checkin:"起飛前 48 小時開放（估算）"},
  {who:"眼、魚、噴",no:"AK1511",airline:"亞洲航空",from:"福岡",to:"桃園",dep:"2027-01-03T16:20:00+09:00",arr:"2027-01-03T18:10:00+08:00",checkin:"請依亞洲航空公告辦理線上報到"}
@@ -1134,21 +1134,22 @@ function status(f,now){var dep=new Date(f.dep),arr=new Date(f.arr);
  return{t:"已抵達",cls:"done"}}
 function render(){
  var now=new Date();
- var cur=null;
- for(var i=0;i<FLIGHTS.length;i++){if(now<new Date(FLIGHTS[i].arr)){cur=FLIGHTS[i];break}}
+ var upcoming=FLIGHTS.filter(function(f){return now<new Date(f.arr)&&new Date(f.dep)-now<24*3600e3});
+ if(!upcoming.length){for(var i=0;i<FLIGHTS.length;i++){if(now<new Date(FLIGHTS[i].arr)){upcoming=[FLIGHTS[i]];break}}}
  var main=document.getElementById("flightMain"),list=document.getElementById("flightList");
  if(!main)return;
- if(cur){
+ if(upcoming.length){
+  main.innerHTML=upcoming.map(function(cur){
   var st=status(cur,now);
-  main.innerHTML='<div class="flight-card">'
+  return '<div class="flight-card" style="margin-bottom:12px">'
    +'<div class="flight-top"><span>'+st.t+'・'+ymd(cur.dep)+'</span><span>'+(st.t==="飛行中"?"飛行中":countdown(new Date(cur.dep)-now))+'</span></div>'
    +'<div class="flight-route"><div><div class="flight-city">'+cur.from+'</div><div class="flight-time">'+hm(cur.dep)+' 起飛</div></div>'
    +'<div class="flight-mid"><div class="plane">✈</div>'+cur.no+'<br><span style="font-weight:700;opacity:.9">'+cur.airline+'</span></div>'
    +'<div><div class="flight-city r">'+cur.to+'</div><div class="flight-time" style="text-align:right">'+hm(cur.arr)+' 到達</div></div></div>'
    +'<span class="flight-who">'+cur.who+'</span>'
    +'<div class="flight-info">🧳 線上報到：'+cur.checkin+'<br>🛫 建議抵達機場：'+minusH(cur.dep,3)+'（起飛前 3 小時）<br>機型：待公布</div>'
-   +'<div class="flight-boxes"><div class="flight-box">報到櫃檯<b>待公布</b></div><div class="flight-box">登機門<b>待公布</b></div><div class="flight-box">行李轉盤<b>待公布</b></div></div>'
-   +'</div>';
+   +'<div class="flight-boxes"><div class="flight-box">航廈<b>'+(cur.term||"待公布")+'</b></div><div class="flight-box">登機門<b>'+(cur.gate||"待公布")+'</b></div><div class="flight-box">行李轉盤<b>待公布</b></div></div>'
+   +'</div>';}).join("");
  }else{
   main.innerHTML='<div class="flight-card"><div class="flight-top"><span>大家的航班</span></div><p style="margin-top:10px;font-weight:900;font-size:18px">全部航班已抵達 ✈</p></div>';
  }
