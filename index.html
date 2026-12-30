@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261230-1213';
+var FK_VERSION='20261230-1218';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
@@ -1143,7 +1143,7 @@ function status(f,now){var dep=new Date(f.dep),arr=new Date(f.arr);
  return{t:"已抵達",cls:"done"}}
 function render(){
  var now=new Date();
- var upcoming=FLIGHTS.filter(function(f){return now<new Date(new Date(f.arr).getTime()+60*60e3)&&new Date(f.dep)-now<24*3600e3});
+ var upcoming=FLIGHTS.filter(function(f){return now<new Date(new Date(f.arr).getTime()+180*60e3)&&new Date(f.dep)-now<24*3600e3});
  function phase(f){var dep=new Date(f.dep),arr=new Date(f.arr);
   if(now>=dep&&arr-now<=45*60e3)return{k:0,t:"即將落地・領行李"};
   if(now<dep&&dep-now<=4*3600e3)return{k:1,t:"報到中・準備登機"};
