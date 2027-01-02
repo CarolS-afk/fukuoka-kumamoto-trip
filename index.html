@@ -6,7 +6,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <script>
-var FK_VERSION='20261231-0150';
+var FK_VERSION='20270102-0955';
 (function(){
   try{
     fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){
@@ -845,6 +845,7 @@ if(window.FIREBASE_CONFIG){
  +'onSnapshot(ref,function(snap){if(snap.exists()){var d=snap.data();var st=d.state||(d.members?{members:d.members,expenses:d.expenses||[],settlements:d.settlements||[],rate:d.rate||0.2044}:null);if(st)window.__splitSetState(st);}mode("<b>即時同步中：</b>朋友記的帳會自動出現在這裡。成員只列大人（小孩不算分攤）。");},fail);'
  +'window.__esimSync=function(list){setDoc(ref,{esimInstalled:list,updatedAt:Date.now()},{merge:true}).catch(function(e){console.error(e);});};'
  +'onSnapshot(ref,function(snap){if(!snap.exists())return;var remote=snap.data().esimInstalled||[];var local=window.__esimGetInstalled?window.__esimGetInstalled():[];var merged={};remote.concat(local).forEach(function(id){merged[String(id)]=true;});var list=Object.keys(merged);if(window.__esimSetInstalled)window.__esimSetInstalled(list);if(list.length!==remote.length&&window.__esimSync)window.__esimSync(list);},function(e){console.error(e);});'
+ +'onSnapshot(ref,function(snap){if(!snap.exists())return;var fl=snap.data().flightLive;if(fl&&window.__flightSetLive)window.__flightSetLive(fl);},function(e){console.error(e);});'
  +'}).catch(fail);';
  document.body.appendChild(s1);
 }
@@ -1130,7 +1131,7 @@ var FLIGHTS=[
  {who:"白",no:"BR106",airline:"長榮航空",from:"桃園",to:"福岡",dep:"2026-12-29T08:00:00+08:00",arr:"2026-12-29T11:15:00+09:00",checkin:"起飛前 48 小時開放（估算）"},
  {who:"珊迪",no:"BR106",airline:"長榮航空",from:"桃園",to:"福岡",dep:"2026-12-30T08:00:00+08:00",arr:"2026-12-30T11:15:00+09:00",checkin:"起飛前 48 小時開放（估算）",term:"桃園第二航廈",counter:"21 號",gate:"C5R"},
  {who:"眼、魚、噴",no:"AK1510",airline:"亞洲航空",from:"桃園",to:"福岡",dep:"2026-12-30T12:00:00+08:00",arr:"2026-12-30T15:20:00+09:00",checkin:"亞航線上報到已開放",term:"桃園第一航廈",counter:"2 號",gate:"A1"},
- {who:"白",no:"BR0105",airline:"長榮航空",from:"福岡",to:"桃園",dep:"2027-01-02T12:15:00+09:00",arr:"2027-01-02T13:50:00+08:00",checkin:"起飛前 48 小時開放（估算）"},
+ {who:"君、白",no:"BR0105",airline:"長榮航空",from:"福岡",to:"桃園",dep:"2027-01-02T12:15:00+09:00",arr:"2027-01-02T13:50:00+08:00",checkin:"起飛前 48 小時開放（估算）"},
  {who:"珊迪",no:"BR0105",airline:"長榮航空",from:"福岡",to:"桃園",dep:"2027-01-03T12:15:00+09:00",arr:"2027-01-03T13:50:00+08:00",checkin:"起飛前 48 小時開放（估算）"},
  {who:"眼、魚、噴",no:"AK1511",airline:"亞洲航空",from:"福岡",to:"桃園",dep:"2027-01-03T16:20:00+09:00",arr:"2027-01-03T18:10:00+08:00",checkin:"請依亞洲航空公告辦理線上報到"}
 ];
@@ -1172,7 +1173,7 @@ function render(){
    +'<div class="flight-mid"><div class="plane">✈</div>'+cur.no+'<br><span style="font-weight:700;opacity:.9">'+cur.airline+'</span></div>'
    +'<div><div class="flight-city r">'+cur.to+'</div><div class="flight-time" style="text-align:right">'+hm(cur.arr)+' 到達</div></div></div>'
    +'<span class="flight-who">'+cur.who+'</span>'
-   +'<div class="flight-info">🧳 線上報到：'+cur.checkin+'<br>🛫 建議抵達機場：'+minusH(cur.dep,3)+'（起飛前 3 小時）<br>航廈：'+(cur.term||'待公布')+'</div>'
+   +'<div class="flight-info">🧳 線上報到：'+cur.checkin+'<br>🛫 建議抵達機場：'+minusH(cur.dep,3)+'（起飛前 3 小時）<br>航廈：'+(cur.term||'待公布')+(cur.liveStatus?'<br>📡 即時狀態：'+(cur.liveStatus==='scheduled'?'準時':cur.liveStatus)+(cur.depEst?'・預估起飛 '+hm(cur.depEst):'')+(cur.arrEst?'・預估到達 '+hm(cur.arrEst):'')+(cur.liveUpdated?'（'+cur.liveUpdated.slice(5,16).replace('T',' ')+' 更新）':''):'')+'</div>'
    +'<div class="flight-boxes"><div class="flight-box">報到櫃檯<b>'+(cur.counter||"待公布")+'</b></div><div class="flight-box">登機門<b>'+(cur.gate||"待公布")+'</b></div><div class="flight-box">行李轉盤<b>'+(cur.baggage||"待公布")+'</b></div></div>'
    +'</div>';}).join("");
  }else{
@@ -1181,6 +1182,7 @@ function render(){
  list.innerHTML=FLIGHTS.map(function(f){var st=status(f,now);
   return '<div class="flight-row '+st.cls+'" style="cursor:pointer" onclick="var b=this.querySelector(\'.fr-detail\');b.style.display=b.style.display==\'none\'?\'block\':\'none\';this.querySelector(\'.fr-arrow\').textContent=b.style.display==\'none\'?\'▸\':\'▾\'"><b><span class="fr-arrow">▸</span> '+fmtLocal(f.dep)+'</b><span>'+f.who+'</span><span>'+f.no+' '+f.from+' → '+f.to+' '+hm(f.dep)+'–'+hm(f.arr)+'</span><span class="st">'+st.t+'</span><div class="fr-detail" style="display:none;flex-basis:100%;margin-top:8px;font-size:14px;line-height:1.7">'+f.airline+'<br>航廈：'+(f.term||'待公布')+'<br>報到櫃檯：'+(f.counter||'待公布')+'<br>登機門：'+(f.gate||'待公布')+'<br>行李轉盤：'+(f.baggage||'待公布')+'<br>線上報到：'+f.checkin+'</div></div>'}).join("");
 }
+window.__flightSetLive=function(live){FLIGHTS.forEach(function(f){var key=f.no.replace(/^BR0/,'BR')+'_'+f.dep.slice(0,10);var L=live[key];if(!L)return;if(L.gate)f.gate=L.gate;if(L.counter)f.counter=L.counter;if(L.baggage)f.baggage=L.baggage;if(L.term)f.term=L.term;f.liveStatus=L.status||'';f.liveUpdated=L.updatedAt||'';if(L.depEst&&L.depEst!==f.dep)f.depEst=L.depEst;if(L.arrEst&&L.arrEst!==f.arr)f.arrEst=L.arrEst;});render();};
 render();setInterval(render,60000);
 })();
 </script>
